@@ -4,48 +4,211 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Meus Pedidos - UniService</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="/" class="logo">
-                <div class="logo-icon">U</div>
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🎓</span>
                 <span>UniService</span>
             </a>
             <div class="nav-links">
-                <a href="/marketplace">Marketplace</a>
-                <a href="/pedidos">Meus Pedidos</a>
-                <a href="/perfil">Perfil</a>
-                <a href="#" onclick="logout()" class="btn btn-primary">Sair</a>
+                <a href="marketplace.html">Marketplace</a>
+                <a href="meus-servicos.html">Meus Serviços</a>
+                <a href="pedidos.html">Pedidos</a>
+                <a href="perfil.html">Perfil</a>
+                <button class="btn btn-primary" onclick="fazerLogout()">Sair</button>
             </div>
         </div>
     </nav>
 
-    <section style="padding: 40px 0;">
-        <div class="container">
+    <!-- Main Content -->
+    <main class="container">
+        <section class="pedidos-section">
             <h1>Meus Pedidos</h1>
-            <div class="grid" id="pedidos" style="margin-top: 30px;">
-                <p>Carregando...</p>
-            </div>
-        </div>
-    </section>
 
-    <footer>
-        <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2026 UniService - Todos os direitos reservados</p>
+            <!-- Filtros -->
+            <div class="filtros-pedidos">
+                <button class="btn btn-outline" onclick="filtrarPedidos('todos')">Todos</button>
+                <button class="btn btn-outline" onclick="filtrarPedidos('pendente')">Pendentes</button>
+                <button class="btn btn-outline" onclick="filtrarPedidos('aceito')">Aceitos</button>
+                <button class="btn btn-outline" onclick="filtrarPedidos('concluido')">Concluídos</button>
             </div>
+
+            <!-- Lista de Pedidos -->
+            <div class="pedidos-container" id="pedidosContainer">
+                <p>Carregando pedidos...</p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 UniService. Todos os direitos reservados.</p>
         </div>
     </footer>
 
-    <script src="/js/api.js"></script>
+    <script src="js/api.js"></script>
     <script>
-        function logout() {
-            fetch('/api/auth/logout').then(() => {
+        let pedidosFiltrados = [];
+
+        // Carregar pedidos ao abrir a página
+        window.addEventListener('DOMContentLoaded', function() {
+            carregarPedidos();
+        });
+
+        function carregarPedidos() {
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            
+            if (!usuario) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Simular dados de pedidos - em produção, viria da API
+            const pedidos = [
+                {
+                    id: 1,
+                    servico: 'Tutoria em Matemática',
+                    prestador: 'João Silva',
+                    preco: 50.00,
+                    status: 'pendente',
+                    data: '2024-04-10',
+                    descricao: 'Aula particular de cálculo'
+                },
+                {
+                    id: 2,
+                    servico: 'Desenvolvimento Web',
+                    prestador: 'Maria Santos',
+                    preco: 150.00,
+                    status: 'aceito',
+                    data: '2024-04-08',
+                    descricao: 'Criação de site responsivo'
+                },
+                {
+                    id: 3,
+                    servico: 'Redação Acadêmica',
+                    prestador: 'Pedro Costa',
+                    preco: 80.00,
+                    status: 'concluido',
+                    data: '2024-04-01',
+                    descricao: 'Revisão de TCC'
+                }
+            ];
+
+            pedidosFiltrados = pedidos;
+            exibirPedidos(pedidos);
+        }
+
+        function exibirPedidos(pedidos) {
+            const container = document.getElementById('pedidosContainer');
+
+            if (pedidos.length === 0) {
+                container.innerHTML = '<p class="vazio">Nenhum pedido encontrado.</p>';
+                return;
+            }
+
+            const html = pedidos.map(pedido => `
+                <div class="pedido-card">
+                    <div class="pedido-header">
+                        <h3>${pedido.servico}</h3>
+                        <span class="status status-${pedido.status}">${pedido.status.toUpperCase()}</span>
+                    </div>
+
+                    <div class="pedido-body">
+                        <p><strong>Prestador:</strong> ${pedido.prestador}</p>
+                        <p><strong>Descrição:</strong> ${pedido.descricao}</p>
+                        <p><strong>Data:</strong> ${new Date(pedido.data).toLocaleDateString('pt-BR')}</p>
+                        <p><strong>Valor:</strong> R$ ${pedido.preco.toFixed(2)}</p>
+                    </div>
+
+                    <div class="pedido-actions">
+                        ${pedido.status === 'pendente' ? `
+                            <button class="btn btn-secondary" onclick="aceitarPedido(${pedido.id})">Aceitar</button>
+                            <button class="btn btn-outline" onclick="cancelarPedido(${pedido.id})">Cancelar</button>
+                        ` : ''}
+                        ${pedido.status === 'concluido' ? `
+                            <button class="btn btn-primary" onclick="avaliarPedido(${pedido.id})">Avaliar</button>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        function filtrarPedidos(status) {
+            const usuario = JSON.parse(localStorage.getItem('usuario'));
+            
+            // Simular dados
+            const pedidos = [
+                {
+                    id: 1,
+                    servico: 'Tutoria em Matemática',
+                    prestador: 'João Silva',
+                    preco: 50.00,
+                    status: 'pendente',
+                    data: '2024-04-10',
+                    descricao: 'Aula particular de cálculo'
+                },
+                {
+                    id: 2,
+                    servico: 'Desenvolvimento Web',
+                    prestador: 'Maria Santos',
+                    preco: 150.00,
+                    status: 'aceito',
+                    data: '2024-04-08',
+                    descricao: 'Criação de site responsivo'
+                },
+                {
+                    id: 3,
+                    servico: 'Redação Acadêmica',
+                    prestador: 'Pedro Costa',
+                    preco: 80.00,
+                    status: 'concluido',
+                    data: '2024-04-01',
+                    descricao: 'Revisão de TCC'
+                }
+            ];
+
+            let filtrados = pedidos;
+            if (status !== 'todos') {
+                filtrados = pedidos.filter(p => p.status === status);
+            }
+
+            exibirPedidos(filtrados);
+        }
+
+        function aceitarPedido(id) {
+            alert(`Pedido ${id} aceito!`);
+            carregarPedidos();
+        }
+
+        function cancelarPedido(id) {
+            if (confirm('Tem certeza que deseja cancelar este pedido?')) {
+                alert(`Pedido ${id} cancelado!`);
+                carregarPedidos();
+            }
+        }
+
+        function avaliarPedido(id) {
+            const estrelas = prompt('Quantas estrelas você dá? (1-5)');
+            if (estrelas && estrelas >= 1 && estrelas <= 5) {
+                const comentario = prompt('Deixe um comentário:');
+                alert(`Obrigado pela avaliação!`);
+                carregarPedidos();
+            }
+        }
+
+        function fazerLogout() {
+            if (confirm('Tem certeza que deseja sair?')) {
                 localStorage.removeItem('usuario');
-                window.location.href = '/';
-            });
+                localStorage.removeItem('token');
+                window.location.href = 'index.html';
+            }
         }
     </script>
 </body>

@@ -3,83 +3,145 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Perfil - UniService</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>Meu Perfil - UniService</title>
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+    <!-- Navbar -->
     <nav class="navbar">
         <div class="container">
-            <a href="/" class="logo">
-                <div class="logo-icon">U</div>
+            <a href="index.html" class="logo">
+                <span class="logo-icon">🎓</span>
                 <span>UniService</span>
             </a>
             <div class="nav-links">
-                <a href="/marketplace">Marketplace</a>
-                <a href="/meus-servicos">Meus Serviços</a>
-                <a href="/perfil">Perfil</a>
-                <a href="#" onclick="logout()" class="btn btn-primary">Sair</a>
+                <a href="marketplace.html">Marketplace</a>
+                <a href="meus-servicos.html">Meus Serviços</a>
+                <a href="pedidos.html">Pedidos</a>
+                <a href="perfil.html">Perfil</a>
+                <button class="btn btn-primary" onclick="fazerLogout()">Sair</button>
             </div>
         </div>
     </nav>
 
-    <section style="padding: 40px 0;">
-        <div class="container">
-            <div class="form-container">
-                <div class="form-header">
-                    <h1>Meu Perfil</h1>
+    <!-- Main Content -->
+    <main class="container">
+        <section class="perfil-section">
+            <h1>Meu Perfil</h1>
+
+            <!-- Perfil Info -->
+            <div class="perfil-card">
+                <div class="perfil-header">
+                    <div class="perfil-foto">
+                        <img id="fotoPerfil" src="https://via.placeholder.com/150" alt="Foto de Perfil">
+                    </div>
+                    <div class="perfil-info">
+                        <h2 id="nomePerfil">Carregando...</h2>
+                        <p id="tipoPerfil" class="tipo-usuario">Cliente</p>
+                        <p id="emailPerfil">email@example.com</p>
+                        <p id="telefonePerfil">+55 (11 ) 9999-9999</p>
+                    </div>
                 </div>
 
-                <div id="perfilInfo">
-                    <p>Carregando...</p>
+                <!-- Avaliações -->
+                <div class="perfil-avaliacoes">
+                    <h3>Avaliações</h3>
+                    <div class="avaliacoes-container" id="avaliacoes">
+                        <p>Carregando avaliações...</p>
+                    </div>
+                </div>
+
+                <!-- Estatísticas -->
+                <div class="perfil-stats">
+                    <div class="stat">
+                        <h4 id="totalServicos">0</h4>
+                        <p>Serviços Oferecidos</p>
+                    </div>
+                    <div class="stat">
+                        <h4 id="totalPedidos">0</h4>
+                        <p>Pedidos Realizados</p>
+                    </div>
+                    <div class="stat">
+                        <h4 id="mediaAvaliacao">0</h4>
+                        <p>Avaliação Média</p>
+                    </div>
+                </div>
+
+                <!-- Botões de Ação -->
+                <div class="perfil-actions">
+                    <button class="btn btn-primary" onclick="editarPerfil()">Editar Perfil</button>
+                    <button class="btn btn-secondary" onclick="fazerLogout()">Sair da Conta</button>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <footer>
+    <!-- Footer -->
+    <footer class="footer">
         <div class="container">
-            <div class="footer-bottom">
-                <p>&copy; 2026 UniService - Todos os direitos reservados</p>
-            </div>
+            <p>&copy; 2026 UniService. Todos os direitos reservados.</p>
         </div>
     </footer>
 
-    <script src="/js/api.js"></script>
+    <script src="js/api.js"></script>
     <script>
-        async function carregarPerfil() {
+        // Carregar dados do perfil ao abrir a página
+        window.addEventListener('DOMContentLoaded', function() {
+            carregarPerfil();
+        });
+
+        function carregarPerfil() {
             const usuario = JSON.parse(localStorage.getItem('usuario'));
+            
             if (!usuario) {
-                window.location.href = '/login';
+                window.location.href = 'login.html';
                 return;
             }
 
-            try {
-                const response = await fetch(`/api/usuarios/${usuario.id}`);
-                const dados = await response.json();
+            // Preencher dados do perfil
+            document.getElementById('nomePerfil').textContent = usuario.nome || 'Usuário';
+            document.getElementById('tipoPerfil').textContent = usuario.tipo_usuario === 'prestador' ? 'Prestador' : 'Cliente';
+            document.getElementById('emailPerfil').textContent = usuario.email;
+            document.getElementById('telefonePerfil').textContent = usuario.telefone || 'Não informado';
 
-                document.getElementById('perfilInfo').innerHTML = `
-                    <div style="margin-bottom: 30px;">
-                        <p><strong>Nome:</strong> ${dados.nome}</p>
-                        <p><strong>Email:</strong> ${dados.email}</p>
-                        <p><strong>Telefone:</strong> ${dados.telefone || 'Não informado'}</p>
-                        <p><strong>Tipo:</strong> ${dados.tipo_usuario === 'cliente' ? 'Cliente' : 'Prestador'}</p>
-                        <p><strong>Bio:</strong> ${dados.bio || 'Não informado'}</p>
-                    </div>
-                `;
-            } catch (erro) {
-                console.error(erro);
-                document.getElementById('perfilInfo').innerHTML = '<p>Erro ao carregar perfil</p>';
+            // Carregar estatísticas
+            carregarEstatisticas(usuario.id);
+        }
+
+        function carregarEstatisticas(usuarioId) {
+            // Simulando dados - em produção, viria da API
+            document.getElementById('totalServicos').textContent = '5';
+            document.getElementById('totalPedidos').textContent = '12';
+            document.getElementById('mediaAvaliacao').textContent = '4.8';
+
+            // Simular avaliações
+            const avaliacoes = [
+                { estrelas: 5, comentario: 'Excelente serviço!' },
+                { estrelas: 5, comentario: 'Muito bom, recomendo!' },
+                { estrelas: 4, comentario: 'Bom atendimento' }
+            ];
+
+            const avaliacoesHtml = avaliacoes.map(av => `
+                <div class="avaliacao-item">
+                    <div class="estrelas">${'⭐'.repeat(av.estrelas)}</div>
+                    <p>${av.comentario}</p>
+                </div>
+            `).join('');
+
+            document.getElementById('avaliacoes').innerHTML = avaliacoesHtml;
+        }
+
+        function editarPerfil() {
+            alert('Função de editar perfil em desenvolvimento!');
+        }
+
+        function fazerLogout() {
+            if (confirm('Tem certeza que deseja sair?')) {
+                localStorage.removeItem('usuario');
+                localStorage.removeItem('token');
+                window.location.href = 'index.html';
             }
         }
-
-        function logout() {
-            fetch('/api/auth/logout').then(() => {
-                localStorage.removeItem('usuario');
-                window.location.href = '/';
-            });
-        }
-
-        carregarPerfil();
     </script>
 </body>
 </html>
